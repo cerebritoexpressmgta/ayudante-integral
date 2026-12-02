@@ -1,6 +1,6 @@
 /**
  * ==========================================================
- *  API · AYUDANTE INTEGRAL (Vercel + Supabase)
+ *  API · AYUDANTE INTEGRAL (Cloudflare Workers + Supabase)
  *  Reemplaza al Apps Script: index.html hace fetch('/api') con { accion, idToken, ... }
  *  y recibe { ok: true, data } o { ok: false, error }, igual que antes.
  *
@@ -160,45 +160,45 @@ async function procesar(p) {
   return fn(p, ctx);
 }
 
-export default async function handler(req, res) {
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
-  res.setHeader('Cache-Control', 'no-store');
-  if (req.method === 'OPTIONS') return res.status(204).end();
+const CABECERAS = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+  'Access-Control-Allow-Headers': 'Content-Type',
+  'Cache-Control': 'no-store'
+};
 
-  if (req.method === 'GET') {
+const json = (obj, status = 200, extra = {}) =>
+  new Response(JSON.stringify(obj), { status, headers: { ...CABECERAS, 'Content-Type': 'application/json; charset=utf-8', ...extra } });
+
+// Entrada del Worker para /api (misma lógica que tenía la función de Vercel, con Request/Response estándar)
+export async function handleApi(request) {
+  if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: CABECERAS });
+
+  if (request.method === 'GET') {
     try {
-      const q = req.query || {};
-      if (q.accion === 'config') return res.status(200).json({ ok: true, data: await S.configPublica_() });
+      const q = Object.fromEntries(new URL(request.url).searchParams);
+      if (q.accion === 'config') return json({ ok: true, data: await S.configPublica_() });
       // Imágenes del perfil (logos y QR): redirige al archivo público en Supabase Storage
       if (q.accion === 'img' && /^[\w-]{10,100}\/[\w.-]{1,150}$/.test(String(q.id || ''))) {
-        res.setHeader('Cache-Control', 'public, max-age=86400');
-        return res.redirect(302, PF.urlImagen(String(q.id)));
+        return new Response(null, { status: 302, headers: { ...CABECERAS, 'Cache-Control': 'public, max-age=86400', Location: PF.urlImagen(String(q.id)) } });
       }
-      return res.status(200).json({ ok: true, mensaje: 'API de presupuestos activa' });
+      return json({ ok: true, mensaje: 'API de presupuestos activa' });
     } catch (err) {
-      return res.status(200).json({ ok: false, error: mensajeError(err) });
+      return json({ ok: false, error: mensajeError(err) });
     }
   }
 
-  if (req.method !== 'POST') return res.status(405).json({ ok: false, error: 'Método no permitido.' });
+  if (request.method !== 'POST') return json({ ok: false, error: 'Método no permitido.' }, 405);
 
   try {
-    let cuerpo = req.body;
-    if (cuerpo == null || cuerpo === '') fallo('Solicitud vacía.');
-    if (typeof cuerpo === 'string') {
-      if (cuerpo.length > MAX_BODY_CHARS) fallo('La solicitud es demasiado grande.');
-      try { cuerpo = JSON.parse(cuerpo); } catch (e) { fallo('Solicitud inválida.'); }
-    } else if (Buffer.isBuffer(cuerpo)) {
-      if (cuerpo.length > MAX_BODY_CHARS) fallo('La solicitud es demasiado grande.');
-      try { cuerpo = JSON.parse(cuerpo.toString('utf8')); } catch (e) { fallo('Solicitud inválida.'); }
-    } else if (JSON.stringify(cuerpo).length > MAX_BODY_CHARS) {
-      fallo('La solicitud es demasiado grande.');
-    }
+    const texto = await request.text();
+    if (!texto) fallo('Solicitud vacía.');
+    if (texto.length > MAX_BODY_CHARS) fallo('La solicitud es demasiado grande.');
+    let cuerpo;
+    try { cuerpo = JSON.parse(texto); } catch (e) { fallo('Solicitud inválida.'); }
     const data = await procesar(cuerpo || {});
-    return res.status(200).json({ ok: true, data });
+    return json({ ok: true, data });
   } catch (err) {
-    return res.status(200).json({ ok: false, error: mensajeError(err) });
+    return json({ ok: false, error: mensajeError(err) });
   }
 }

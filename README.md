@@ -2,11 +2,12 @@
 
 Presupuestos en PDF, clientes, finanzas, proveedores, herramientas, agenda y panel de suscripciones.
 
-- **Frontend:** `index.html` (sin cambios de diseño).
-- **Backend:** `api/index.js` + `lib/`, una función serverless de Vercel. Reemplaza al Apps Script ([legacy/CODIGO GS.txt](legacy/CODIGO%20GS.txt)).
+- **Frontend:** `public/index.html` (sin cambios de diseño).
+- **Hosting:** Cloudflare Workers (`src/worker.js`): sirve `public/` como archivos estáticos y atiende `/api`.
+- **Backend:** `src/api.js` + `lib/`. Reemplaza al Apps Script ([legacy/CODIGO GS.txt](legacy/CODIGO%20GS.txt)).
 - **Base de datos:** Supabase (Postgres + Storage para logos y QR). Reemplaza a las hojas de Google Sheets.
 - **Login:** Supabase Auth (correo/contraseña y Google). Reemplaza a Firebase Auth.
-- **Correo:** Gmail por SMTP con contraseña de aplicación (reemplaza a `GmailApp`).
+- **Correo:** Gmail por SMTP con contraseña de aplicación, enviado a través del Worker compartido `mail-relay` (Service Binding `MAIL_RELAY`).
 
 | Antes (Google Sheets)                          | Ahora (Supabase)                          |
 |------------------------------------------------|-------------------------------------------|
@@ -25,14 +26,12 @@ Antes cada cliente tenía su propia hoja de cálculo. Ahora todo está en las mi
 ## Puesta en marcha
 
 1. **Supabase:** ejecuta [supabase/schema.sql](supabase/schema.sql) en el SQL Editor.
-2. **Variables de entorno en Vercel** (Settings > Environment Variables). Ver [.env.example](.env.example):
-   `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SMTP_USER`, `SMTP_PASS` (y opcionalmente `SMTP_ALIASES`, `APP_TZ`).
-   La contraseña SMTP es una [contraseña de aplicación de Google](https://myaccount.google.com/apppasswords) (requiere verificación en 2 pasos).
+2. **Variables:** las no secretas están en `vars` de `wrangler.jsonc`. Los secretos `SUPABASE_SERVICE_ROLE_KEY`, `SMTP_PASS` y `CORREO_CLAVE_CIFRADO` se crean en el panel de Cloudflare como «Secreto». Ver [.dev.vars.example](.dev.vars.example).
 3. **Migrar los datos** (una sola vez, antes de abrir la app nueva):
    1. En el Apps Script actual crea un archivo nuevo, pega [migracion/exportar.gs](migracion/exportar.gs) y ejecuta `exportarParaSupabase()`. Si se corta por tiempo, vuelve a ejecutarla hasta que diga «EXPORTACIÓN COMPLETA».
    2. Descarga la carpeta «Exportacion Supabase» de Drive y descomprímela en `migracion/datos/`.
    3. Copia `.env.example` a `.env`, llénalo y ejecuta `npm install` y luego `npm run importar`.
-4. **Desplegar:** haz push a GitHub (Vercel despliega solo) o ejecuta `vercel --prod`.
+4. **Desplegar:** haz push a GitHub (Workers Builds despliega con `npx wrangler deploy`) o ejecuta `npm run deploy`.
 5. **Supabase Auth** (ver la sección siguiente).
 
 ## Login con Supabase Auth
@@ -48,7 +47,7 @@ Antes cada cliente tenía su propia hoja de cálculo. Ahora todo está en las mi
 
 - **Datos:** no hay que hacer nada. La primera vez que alguien entra con Supabase usando el **mismo correo** (verificado), su cuenta y todos sus datos pasan solos a su nuevo UID.
 - **Contraseñas:** Firebase no las entrega en claro. Cada persona pulsa **«Crear cuenta»** con el **mismo correo** que ya tenía, elige una contraseña nueva y confirma su correo con el enlace que le llega; al entrar verá todos sus datos de antes. Quien entraba con Google solo pulsa «Entrar con Google». («¿Olvidaste tu contraseña?» solo sirve cuando la cuenta ya existe en Supabase.)
-- **Súper administrador:** entra tú primero. Luego copia tu «User UID» de Authentication > Users y ponlo en `ADMIN_UID` en Vercel (y vuelve a desplegar). Hasta entonces sigues siendo administrador por tu rol, pero no «súper».
+- **Súper administrador:** entra tú primero. Luego copia tu «User UID» de Authentication > Users y ponlo en `ADMIN_UID` dentro de `vars` de `wrangler.jsonc` (y vuelve a desplegar). Hasta entonces sigues siendo administrador por tu rol, pero no «súper».
 - Ya no se usa `FIREBASE_API_KEY`; puedes borrarla de Vercel.
 
 ## Respaldo de datos
@@ -57,7 +56,7 @@ Perfil > **Respaldo de datos**. Cada usuario descarga lo suyo en Excel (para rev
 
 ## Desarrollo
 
-- `npm run dev`: levanta la app y la API en local (`vercel dev`, necesita el `.env`).
+- `npm run dev`: levanta la app y la API en local (`wrangler dev`, necesita `.dev.vars`).
 - `npm run probar-pdf`: genera dos PDF de ejemplo (1 página y varias páginas) sin tocar la base de datos.
 
 ## Diferencias con la versión de Google
