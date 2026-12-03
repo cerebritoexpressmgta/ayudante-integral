@@ -24,7 +24,7 @@
     "SMTP_ALIASES": "",
     "APP_TZ": "America/Caracas",
     // User UID del súper administrador (Supabase → Authentication → Users). Vacío = nadie es «súper».
-    "ADMIN_UID": "",
+    "ADMIN_UID": "ca5e3aed-6e4f-429b-beb7-ae0b21e6aaa7",
     "EXIGIR_CORREO_VERIFICADO": "false",
     // Subir este número obliga a todos a aceptar de nuevo los Términos (cambió el operador a Cerebrito Express)
     "TERMINOS_VERSION": "2"
