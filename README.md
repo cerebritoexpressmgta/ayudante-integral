@@ -64,3 +64,11 @@ Perfil > **Respaldo de datos**. Cada usuario descarga lo suyo en Excel (para rev
 - El PDF se dibuja en el servidor con el mismo diseño. El membrete sale del perfil de cada usuario (también para el administrador), así que **el administrador debe subir su logo en «Mi perfil»**. El sello digital fijo de la plantilla ya no existe.
 - La lista de alias de «Enviar como» ya no se lee de Gmail: se configura en `SMTP_ALIASES`.
 - Eliminar un usuario borra todos sus datos de la base (antes su hoja iba a la papelera de Drive). Su historial de pagos se conserva.
+
+
+## Reporte de pagos y tutoriales (nuevo)
+
+1. Ejecuta **una vez** `supabase/migracion-pagos-tutoriales.sql` en Supabase → SQL Editor (crea las tablas `pagos_reportados` y `tutoriales` y los buckets `comprobantes` —privado— y `tutoriales`).
+2. **Mi suscripción:** el cliente ve su plan, sube el comprobante y pulsa «Pago realizado». Planes y precios: `PLANES_SUSCRIPCION` en `lib/saas.js` (Básico: $25/mes, $200/año). Métodos de pago: `METODOS_PAGO_SUS`.
+3. **Panel de administrador → Pagos Reportados Admin:** confirmar (marca como cobrado el próximo cobro pendiente del cliente) o rechazar con motivo. El aviso por correo llega al «correo de soporte» de Ajustes de la App.
+4. **Tutoriales:** textos base en `TUT_BASE` (`public/index.html`); el administrador agrega el video (enlace o archivo de hasta 50 MB) y edita los pasos desde la propia pestaña.

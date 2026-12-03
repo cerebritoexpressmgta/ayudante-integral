@@ -18,6 +18,7 @@ import * as PF from '../lib/perfil.js';
 import * as PL from '../lib/plantilla.js';
 import * as S from '../lib/saas.js';
 import * as R from '../lib/respaldo.js';
+import * as TU from '../lib/tutoriales.js';
 
 // Acciones del panel de administración (solo súper admin y administradores autorizados).
 const ACCIONES_ADMIN = {
@@ -38,7 +39,16 @@ const ACCIONES_ADMIN = {
   admRemitenteGuardar:  (p, uid) => S.guardarRemitenteCobro(p.datos || {}),
   admConfigObtener:     (p, uid) => S.configPublica_(),
   admConfigGuardar:     (p, uid) => S.guardarConfigApp(p.datos || {}),
-  admRespaldo:          (p, uid) => R.respaldoAdmin()
+  admRespaldo:          (p, uid) => R.respaldoAdmin(),
+  // --- Pagos reportados por los clientes ---
+  admReportesPagos:     (p, uid) => S.reportesAdmin(),
+  admReporteComprobante:(p, uid) => S.comprobanteReporteUrl((p.datos || {}).id),
+  admReporteConfirmar:  (p, uid) => S.confirmarReporte((p.datos || {}).id, uid),
+  admReporteRechazar:   (p, uid) => S.rechazarReporte((p.datos || {}).id, (p.datos || {}).motivo, uid),
+  // --- Tutoriales ---
+  admTutorialGuardar:   (p, uid) => TU.guardarTutorial(p.datos || {}),
+  admTutorialEliminar:  (p, uid) => TU.eliminarTutorial((p.datos || {}).clave),
+  admTutorialVideo:     (p, uid) => TU.videoSubida(p.datos || {})
 };
 
 const acciones = {
@@ -63,6 +73,9 @@ const acciones = {
   subirImagen:         (p, c) => PF.subirImagenPerfil(c, p.imagen),
   imagenBase64:        (p, c) => PF.imagenBase64Perfil(c, p.id),
   miSuscripcion:       (p, c) => S.suscripcionDe_(c.uid),
+  comprobanteSubida:   (p, c) => S.comprobanteSubida(c, p.datos || {}),
+  reportarPago:        (p, c) => S.reportarPago(c, p.datos || {}),
+  tutoriales:          (p, c) => TU.listarTutoriales(),
   scriptsCobro:        (p, c) => PF.obtenerScriptsCobro(c),
   guardarScriptsCobro: (p, c) => PF.guardarScriptsCobro(c, p.scripts),
   marcarRecordatorio:  (p, c) => T.marcarRecordatorioCobro(c, p.id, p.etapa, p.canal),
@@ -110,11 +123,13 @@ const acciones = {
 };
 
 async function arranqueCompleto_(c) {
-  const [base, perfil, suscripcion, scripts, config, plantilla] = await Promise.all([
-    P.obtenerDatosDeArranque(c), PF.obtenerPerfil(c), S.suscripcionDe_(c.uid), PF.obtenerScriptsCobro(c), S.configPublica_(), PL.obtenerPlantilla(c)
+  const esAdmin = c.env.esSuper || c.env.rol === 'Administrador';
+  const [base, perfil, suscripcion, scripts, config, plantilla, pagosPendientes] = await Promise.all([
+    P.obtenerDatosDeArranque(c), PF.obtenerPerfil(c), S.suscripcionDe_(c.uid), PF.obtenerScriptsCobro(c), S.configPublica_(), PL.obtenerPlantilla(c),
+    esAdmin ? S.pagosPendientesCuenta() : 0
   ]);
   Object.assign(base, {
-    perfil, suscripcion, scripts, config, plantilla,
+    perfil, suscripcion, scripts, config, plantilla, pagosPendientes,
     correoObligatorio: !c.esSuper,   // todos menos el súper administrador deben conectar su propio Gmail para enviar correos
     isAdmin: c.env.esSuper || c.env.rol === 'Administrador', isSuperAdmin: c.env.esSuper, email: c.email
   });

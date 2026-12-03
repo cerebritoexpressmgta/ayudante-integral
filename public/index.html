@@ -1933,6 +1933,59 @@
       --patron-tam: 170px 170px;
     }
 
+    /* ---- TUTORIALES: verde esmeralda ---- */
+    body[data-tema="tutoriales"] {
+      --fondo: #07150f;
+      --panel: #0c2018;
+      --tarjeta: #10291f;
+      --borde: #1f5a43;
+      --campo: #0a1b14;
+      --acento: #34d399;
+      --azul: #047857;
+      --naranja: #d97706;
+      --linea: #16402f;
+      --hover: #16402f;
+      --borde-campo: #2a6b52;
+      --brillo: rgba(52, 211, 153, .16);
+      --franja: linear-gradient(90deg, #34d399, transparent);
+    }
+    .grupo[data-tema="tutoriales"] { --g: #34d399; }
+
+    /* Insignias del menú (pagos por revisar · suscripción por vencer) */
+    .insignia { display: inline-block; min-width: 18px; padding: 0 6px; margin-left: 6px; border-radius: 999px; background: #22c55e; color: #04130a; font-size: 11px; font-weight: 800; line-height: 18px; text-align: center; }
+    .insignia.alerta { background: #f59e0b; }
+
+    /* Aviso de suscripción en el dashboard */
+    .aviso-sus.mal { background: #450a0a; border-color: #ef4444; color: #fee2e2; }
+    .aviso-sus.warn { background: #422006; border-color: #f59e0b; color: #fef3c7; }
+    .aviso-sus.info { background: #172554; border-color: #60a5fa; color: #dbeafe; }
+
+    /* Planes */
+    .planes-sus { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; margin-top: 10px; }
+    .plan-sus { background: var(--campo); border: 1px solid var(--borde); border-radius: 10px; padding: 16px; text-align: center; }
+    .plan-sus.actual { border-color: var(--acento); box-shadow: 0 0 0 1px var(--acento) inset; }
+    .plan-sus h3 { margin: 0 0 6px; color: var(--acento); }
+    .plan-sus .precio { font-size: 22px; font-weight: 800; }
+    .plan-sus .precio small { font-size: 12px; font-weight: 400; opacity: .8; }
+    .plan-sus .ahorro { color: #4ade80; font-size: 12px; margin: 4px 0 12px; }
+    .plan-sus .marca-actual { display: inline-block; font-size: 11px; font-weight: 700; background: var(--acento); color: #04130a; border-radius: 999px; padding: 2px 10px; margin-bottom: 8px; }
+
+    /* Tutoriales */
+    .tut-barra { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-bottom: 14px; }
+    .tut-barra input { max-width: 420px; }
+    .tut-panel { margin: 22px 0 10px; text-align: center; font-size: 12px; letter-spacing: 1px; color: #fbbf24; font-weight: 800; }
+    .tut-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+    .tut-card { background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; }
+    .tut-video { aspect-ratio: 16 / 9; background: #0b1220; display: flex; align-items: center; justify-content: center; color: #64748b; font-size: 13px; }
+    .tut-video iframe, .tut-video video { width: 100%; height: 100%; border: 0; background: #000; }
+    .tut-info { padding: 12px 14px; flex: 1; text-align: center; }
+    .tut-info b { display: block; margin-bottom: 4px; }
+    .tut-info span { font-size: 12px; opacity: .85; }
+    .tut-info details { margin-top: 10px; text-align: left; font-size: 13px; }
+    .tut-info summary { cursor: pointer; color: var(--acento); font-weight: 700; text-align: center; }
+    .tut-info ol { margin: 8px 0 0; padding-left: 20px; line-height: 1.5; }
+    .tut-acc { display: flex; gap: 8px; justify-content: center; padding: 10px; border-top: 1px solid var(--borde); }
+
     .grupo[data-tema="perfil"] {
       --g: #818cf8;
     }
@@ -3513,6 +3566,12 @@
       <button type="button" onclick="irAConectarCorreo()">Conectar ahora</button>
     </div>
 
+    <div class="aviso-correo aviso-sus" id="avisoSus" hidden>
+      <span id="avisoSusTxt"></span>
+      <button type="button" onclick="cambiarSeccion('sec-suscripcion')">Ir a Mi suscripción</button>
+      <button type="button" id="avisoSusX" onclick="cerrarAvisoSus()" title="Cerrar" aria-label="Cerrar" hidden>✕</button>
+    </div>
+
     <!-- ================= NUEVO PRESUPUESTO ================= -->
     <section id="sec-presupuestos" class="section active">
       <div id="bannerEdicion" class="banner-edicion" hidden>
@@ -4568,12 +4627,36 @@
     <!-- ================= MI SUSCRIPCIÓN ================= -->
     <section id="sec-suscripcion" class="section">
       <div class="card">
-        <h2>💎 Mi plan</h2>
+        <h2>💎 Estado de mi suscripción</h2>
         <button class="btn-blue btn-auto" onclick="cargarSuscripcion()">🔄 Actualizar</button>
         <div class="stats" id="susStats"></div>
+      </div>
+      <div class="card">
+        <h2>📦 Planes disponibles</h2>
+        <div class="planes-sus" id="susPlanes"></div>
         <a id="susWhatsApp" class="btn-wa" target="_blank" rel="noopener"
           style="display:block; margin-top:16px; padding:14px; text-align:center">📲 Renovar o consultar por
           WhatsApp</a>
+      </div>
+      <div class="card" id="susFormCard">
+        <h2>💳 Reportar pago</h2>
+        <p class="ayuda">Después de pagar, completa estos datos y adjunta tu comprobante (imagen o PDF, máx. 5 MB). El administrador lo revisará y te avisaremos.</p>
+        <p class="ayuda" id="susEnRevision" hidden style="color:#93c5fd">⏳ Ya tienes un pago en revisión. Cuando el administrador lo confirme o lo rechace podrás reportar otro.</p>
+        <div class="flex-row">
+          <div class="flex-col"><label for="susPlan">Plan</label><select id="susPlan" onchange="susActualizarMonto()"></select></div>
+          <div class="flex-col"><label for="susCiclo">Ciclo</label><select id="susCiclo" onchange="susActualizarMonto()"><option value="Mensual">Mensual</option><option value="Anual">Anual</option></select></div>
+          <div class="flex-col"><label for="susMonto">Monto pagado (USD)</label><input type="number" id="susMonto" min="0" step="0.01" inputmode="decimal"></div>
+        </div>
+        <div class="flex-row">
+          <div class="flex-col"><label for="susMetodo">Método de pago *</label><select id="susMetodo"></select></div>
+          <div class="flex-col"><label for="susFecha">Fecha del pago</label><input type="date" id="susFecha"></div>
+          <div class="flex-col"><label for="susRef">Referencia / N.º de operación</label><input type="text" id="susRef" maxlength="80"></div>
+        </div>
+        <label for="susArchivo">Comprobante * (imagen o PDF, máx. 5 MB)</label>
+        <input type="file" id="susArchivo" accept="image/jpeg,image/png,image/webp,application/pdf">
+        <label for="susNota">Nota (opcional)</label>
+        <textarea id="susNota" rows="3" maxlength="500"></textarea>
+        <button id="btn-sus-reportar" class="btn-green" onclick="susReportar()">✅ Pago realizado</button>
       </div>
       <div class="card">
         <h2>🧾 Historial de pagos</h2>
@@ -4592,6 +4675,72 @@
             <tbody id="susHistorial">
               <tr>
                 <td colspan="6" class="vacio">⌛ Cargando...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <h2>📨 Mis reportes de pago</h2>
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Reportado</th>
+                <th>Plan</th>
+                <th class="num">Monto</th>
+                <th>Método</th>
+                <th>Estado</th>
+                <th>Motivo del rechazo</th>
+              </tr>
+            </thead>
+            <tbody id="susReportes">
+              <tr>
+                <td colspan="6" class="vacio">Todavía no has reportado pagos.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= TUTORIALES ================= -->
+    <section id="sec-tutoriales" class="section">
+      <div class="card">
+        <h2>🎬 Tutoriales</h2>
+        <p class="ayuda" style="text-align:center">Un video corto por pestaña, con los pasos escritos debajo.</p>
+        <div class="tut-barra">
+          <button type="button" class="btn-blue btn-auto" id="tutBtnNuevo" onclick="tutEditar('')" hidden>➕ Agregar tutorial</button>
+          <input type="search" id="tutBuscar" placeholder="Buscar un tutorial..." oninput="tutPintar()">
+        </div>
+        <div id="tutLista"></div>
+      </div>
+    </section>
+
+    <!-- ================= ADMIN · PAGOS REPORTADOS ================= -->
+    <section id="sec-adm-reportes" class="section">
+      <div class="card">
+        <h2>🧾 Pagos reportados por los clientes</h2>
+        <p class="ayuda">Revisa el comprobante y pulsa Confirmar o Rechazar. Al confirmar se marca como cobrado el próximo cobro pendiente de ese cliente en Control de suscripciones. El rechazo lleva un motivo que verá el cliente.</p>
+        <button class="btn-blue btn-auto" onclick="admCargarReportes()">🔄 Recargar</button>
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Reportado</th>
+                <th>Cliente</th>
+                <th>Plan</th>
+                <th class="num">Monto</th>
+                <th>Método</th>
+                <th>Pago / Ref.</th>
+                <th>Comprobante</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="admTablaReportes">
+              <tr>
+                <td colspan="9" class="vacio">⌛ Cargando...</td>
               </tr>
             </tbody>
           </table>
@@ -4889,7 +5038,7 @@
               <b>En producción</b> (si la dejas en «Pruebas» solo podrán conectar los correos que agregues como usuarios
               de prueba).</li>
             <li><b>Credenciales → ID de cliente de OAuth (Aplicación web)</b>: en «Orígenes autorizados de JavaScript»
-              agrega la dirección de tu app (ej. <b>https://ayudante-integral-pro.vercel.app</b>) y copia aquí el ID que
+              agrega la dirección de tu app (ej. <b>https://ayudanteintegral.cerebritoexpressmgta.com</b>) y copia aquí el ID que
               termina en <b>.apps.googleusercontent.com</b>.</li>
           </ol>
           <p>Mientras Google no verifique la app, mostrará un aviso de «app no verificada» (se puede continuar) y
@@ -5189,6 +5338,7 @@
     //  Navegación: 4 pestañas principales con sub-pestañas desplegables.
     //  Cada pestaña principal cambia el tema (colores y fondo) de toda la app.
     // ---------------------------------------------------------------------
+    var pagosPendientes = 0, soyAdmin = false, susAlerta = false;   // insignias del menú y permisos de la sesión
     let MENU = [
       {
         id: 'perfil', icono: '🆔', nombre: 'PERFIL', lema: 'Tu negocio, tu marca, tus datos', subs: [
@@ -5232,6 +5382,10 @@
           { id: 'sec-herr-prestamos', icono: '🤝', nombre: 'Herramientas en préstamo' }]
       },
       {
+        id: 'tutoriales', icono: '🎬', nombre: 'TUTORIALES', lema: 'Un video corto y los pasos de cada pestaña', subs: [
+          { id: 'sec-tutoriales', icono: '🎬', nombre: 'Videos y pasos' }]
+      },
+      {
         id: 'suscripcion', icono: '💎', nombre: 'MI SUSCRIPCIÓN', lema: 'Tu plan, tus pagos y tu próxima renovación', subs: [
           { id: 'sec-suscripcion', icono: '💎', nombre: 'Mi plan y pagos' }]
       },
@@ -5244,6 +5398,7 @@
     const GRUPO_ADMIN = {
       id: 'admin', icono: '🛡️', nombre: 'PANEL DE ADMINISTRADOR', lema: 'Usuarios, cobros y suscripciones bajo control', subs: [
         { id: 'sec-adm-finanzas', icono: '🪙', nombre: 'Finanzas y Pagos Admin' },
+        { id: 'sec-adm-reportes', icono: '🧾', nombre: 'Pagos Reportados Admin' },
         { id: 'sec-adm-usuarios', icono: '🙋', nombre: 'Gestión Usuarios Admin' },
         { id: 'sec-adm-control', icono: '🛠️', nombre: 'Control Suscripciones Admin' },
         { id: 'sec-adm-reporte', icono: '📊', nombre: 'Reporte Financiero Admin' },
@@ -5252,6 +5407,7 @@
     };
     // El panel de administrador solo aparece para administradores (el servidor lo vuelve a comprobar en cada acción)
     function activarMenuAdmin(esAdmin) {
+      soyAdmin = !!esAdmin;
       $('respAdmin').hidden = !esAdmin;   // tarjeta de respaldo de la plataforma (el servidor lo vuelve a comprobar)
       if (esAdmin === MENU.some(g => g.id === 'admin')) return;
       MENU = MENU.filter(g => g.id !== 'admin');
@@ -5271,6 +5427,7 @@
           <div class="menu-item principal" tabindex="0" role="button" aria-expanded="false"><span class="ico">${g.icono}</span><span class="txt">${g.nombre}</span><span class="flecha">▶</span></div>
           <div class="submenu">${g.subs.map(s => `<div class="sub-item" tabindex="0" role="tab" data-sec="${s.id}"><span>${s.icono}</span> ${s.nombre}</div>`).join('')}</div>
         </div>`).join('');
+      pintarInsignias();
       menu.style.setProperty('--n', MENU.length);   // columnas del cintillo de celular
       if (menu.dataset.listo) return;
       menu.dataset.listo = '1';
@@ -5320,6 +5477,7 @@
       if (id === 'sec-perfil-datos' || id === 'sec-perfil-pagos') dibujarPerfil();
       if (id === 'sec-perfil-respaldo') pintarEstadoRespaldo();
       if (id === 'sec-suscripcion') cargarSuscripcion();
+      if (id === 'sec-tutoriales') cargarTutoriales();
       if (id === 'sec-fin-scripts') dibujarScriptsCobro();
       if (id.startsWith('sec-adm-')) cargarAdmin(id);
       if (esMovil()) { const p = document.querySelector('.grupo.activo > .principal'); if (p && p.scrollIntoView) p.scrollIntoView({ inline: 'center', block: 'nearest' }); }   // celular: la pestaña activa queda visible en el cintillo
@@ -5352,6 +5510,7 @@
       correoObligatorio = !!datos.correoObligatorio;
       if (datos.perfil) aplicarPerfil(datos.perfil, !!primera);
       if (datos.plantilla) { plAplicar(datos.plantilla); if (seccionActual === 'sec-plantilla') plPintar(); }
+      pagosPendientes = datos.pagosPendientes || 0;
       if (datos.suscripcion) susRender(datos.suscripcion);
       dibujarScriptsCobro();
       if (primera) {
@@ -5837,7 +5996,7 @@
     }
     function mensajeError(e) {
       return /Acción desconocida/.test(e.message)
-        ? 'El servidor todavía no tiene las funciones nuevas. Vuelve a desplegar el proyecto en Vercel.'
+        ? 'El servidor todavía no tiene las funciones nuevas. Vuelve a desplegar el proyecto en Cloudflare.'
         : e.message;
     }
     const pad2 = n => String(n).padStart(2, '0');
@@ -6902,21 +7061,327 @@
     // =====================================================================
     //  MI SUSCRIPCIÓN
     // =====================================================================
-    function claseEstadoSus(e) { return e === 'AL DÍA' ? 'b-ok' : (e === 'VENCE HOY' ? 'b-warn' : (e === 'VENCIDO' ? 'b-mal' : 'b-neutro')); }
+    const DIAS_AVISO_VENCIMIENTO = 7;   // desde cuántos días antes se avisa que la suscripción está por vencer
+    let susDatos = null, avisoSusCerrado = '';
+    function claseEstadoSus(e) { return e === 'AL DÍA' ? 'b-ok' : (e === 'VENCE HOY' || e === 'POR VENCER' ? 'b-warn' : (e === 'VENCIDO' ? 'b-mal' : 'b-neutro')); }
+    const claseReporte = e => e === 'Confirmado' ? 'b-ok' : (e === 'Rechazado' ? 'b-mal' : 'b-warn');
+    const dolar = n => '$' + (Number.isInteger(n) ? n : n.toFixed(2));
+
+    // Insignias del menú: pagos por revisar (administrador) y suscripción por vencer («!»)
+    function pintarInsignias() {
+      document.querySelectorAll('.insignia').forEach(e => e.remove());
+      const poner = (sel, texto, alerta) => { const el = document.querySelector(sel); if (el) el.insertAdjacentHTML('beforeend', `<span class="insignia${alerta ? ' alerta' : ''}">${texto}</span>`); };
+      if (pagosPendientes > 0) {
+        poner('.sub-item[data-sec="sec-adm-reportes"]', pagosPendientes);
+        poner('.grupo[data-grupo="admin"] > .principal .txt', pagosPendientes);
+      }
+      if (susAlerta) {
+        poner('.sub-item[data-sec="sec-suscripcion"]', '!', true);
+        poner('.grupo[data-grupo="suscripcion"] > .principal .txt', '!', true);
+      }
+    }
+
+    // Banner en todo el dashboard: vencida, vence hoy, por vencer (≤ 7 días) o pago en revisión
+    function actualizarAvisoSus(s) {
+      const el = $('avisoSus'); if (!el) return;
+      const d = s.dias;
+      let msg = '', clase = '', cerrable = false;
+      if (s.reportePendiente) { msg = '⏳ <b>Tu pago está en revisión.</b> El administrador lo confirmará pronto.'; clase = 'info'; cerrable = d === null || d >= 0; }
+      else if (d !== null && d < 0) { msg = '⚠️ <b>Tu suscripción está vencida</b> desde el ' + esc(s.proximo) + '. Renuévala y reporta tu pago en «Mi suscripción».'; clase = 'mal'; }
+      else if (d === 0) { msg = '⚠️ <b>Tu suscripción vence hoy.</b> Renuévala y reporta tu pago en «Mi suscripción».'; clase = 'warn'; cerrable = true; }
+      else if (d !== null && d <= DIAS_AVISO_VENCIMIENTO) { msg = '🔔 <b>Tu suscripción vence en ' + d + (d === 1 ? ' día' : ' días') + '</b> (' + esc(s.proximo) + '). Renuévala desde «Mi suscripción».'; clase = 'warn'; cerrable = true; }
+      const clave = msg + '|' + hoyISO();
+      if (!msg || (cerrable && avisoSusCerrado === clave)) { el.hidden = true; return; }
+      el.className = 'aviso-correo aviso-sus ' + clase;
+      $('avisoSusTxt').innerHTML = msg;
+      $('avisoSusX').hidden = !cerrable;
+      el.dataset.clave = clave;
+      el.hidden = false;
+    }
+    function cerrarAvisoSus() { const el = $('avisoSus'); avisoSusCerrado = el.dataset.clave || ''; el.hidden = true; }
+
+    function susPrecio(plan, ciclo) { const p = (susDatos.planes || []).find(x => x.id === plan); return p ? (ciclo === 'Anual' ? p.anual : p.mensual) : 0; }
+    function susActualizarMonto() { if (susDatos) $('susMonto').value = susPrecio($('susPlan').value, $('susCiclo').value) || ''; }
+    function susElegirPlan(id) {
+      $('susPlan').value = id;
+      $('susCiclo').value = susDatos && susDatos.plan === 'Anual' ? 'Anual' : 'Mensual';
+      susActualizarMonto();
+      $('susFormCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
     function susRender(s) {
-      s = s || { plan: 'Sin plan', proximo: '--', estado: 'Sin registro', historial: [] };
+      s = s || { plan: 'Sin plan', proximo: '--', estado: 'Sin registro', historial: [], planes: [], metodos: [], reportes: [], dias: null };
+      susDatos = s;
+      const planes = s.planes || [];
+      const nombrePlan = planes.length ? planes[0].id : 'Básico';
+      const actual = (s.plan === 'Mensual' || s.plan === 'Anual') ? nombrePlan + ' · ' + s.plan : s.plan;
+      let estado = s.estado;
+      if (estado === 'AL DÍA' && s.dias !== null && s.dias <= DIAS_AVISO_VENCIMIENTO) estado = 'POR VENCER';
       $('susStats').innerHTML = `
-        <div class="stat"><small>Plan</small><b>${esc(s.plan)}</b></div>
+        <div class="stat"><small>Plan actual</small><b>${esc(actual)}</b></div>
         <div class="stat"><small>Próximo pago</small><b>${esc(s.proximo)}</b></div>
-        <div class="stat"><small>Estado</small><b><span class="badge ${claseEstadoSus(s.estado)}">${esc(s.estado)}</span></b></div>`;
+        <div class="stat"><small>Estado</small><b><span class="badge ${claseEstadoSus(estado)}">${esc(estado)}</span></b></div>`;
+
+      $('susPlanes').innerHTML = planes.length ? planes.map(p => {
+        const esActual = actual.indexOf(p.id) === 0;
+        const ahorro = Math.round((p.mensual * 12 - p.anual) * 100) / 100;
+        return `<div class="plan-sus${esActual ? ' actual' : ''}">
+          ${esActual ? `<span class="marca-actual">✓ TU PLAN ACTUAL</span>` : ''}
+          <h3>${esc(p.id)}</h3>
+          <div class="precio">${dolar(p.mensual)} <small>/mes</small></div>
+          <div class="precio" style="font-size:16px">${dolar(p.anual)} <small>/año</small></div>
+          ${ahorro > 0 ? `<div class="ahorro">Ahorras ${dolar(ahorro)} al año</div>` : '<div class="ahorro">&nbsp;</div>'}
+          <button type="button" class="btn-blue btn-auto" onclick="susElegirPlan('${esc(p.id)}')">${esActual ? 'Renovar este plan' : 'Elegir este plan'}</button>
+        </div>`;
+      }).join('') : '<p class="ayuda">Consulta los planes por WhatsApp.</p>';
+
+      // Formulario de reporte (las listas se llenan una sola vez para no borrar lo que el cliente está escribiendo)
+      if (!$('susPlan').options.length && planes.length) {
+        $('susPlan').innerHTML = planes.map(p => `<option value="${esc(p.id)}">${esc(p.id)}</option>`).join('');
+        $('susMetodo').innerHTML = '<option value="">Elige…</option>' + (s.metodos || []).map(m => `<option>${esc(m)}</option>`).join('');
+        $('susCiclo').value = s.plan === 'Anual' ? 'Anual' : 'Mensual';
+        susActualizarMonto();
+      }
+      if (!$('susFecha').value) $('susFecha').value = hoyISO();
+      $('susEnRevision').hidden = !s.reportePendiente;
+      $('btn-sus-reportar').disabled = !!s.reportePendiente;
+
       const h = s.historial || [];
       $('susHistorial').innerHTML = h.length ? h.map(x => {
         const rec = urlHttp(x.recibo) ? `<a href="${esc(x.recibo)}" target="_blank" rel="noopener noreferrer" style="color:var(--acento)">🧾 Ver</a>` : '—';
         return `<tr><td>${esc(x.fecha)}</td><td>${esc(x.periodo)}</td><td>${esc(x.plan)}</td><td>${esc(x.metodo || '—')}</td><td class="num">${x.costo ? '$' + esc(x.costo) : '—'}</td><td>${rec}</td></tr>`;
       }).join('') : '<tr><td colspan="6" class="vacio">Todavía no hay pagos registrados.</td></tr>';
+
+      const rp = s.reportes || [];
+      $('susReportes').innerHTML = rp.length ? rp.map(x =>
+        `<tr><td>${esc(x.fecha)}</td><td>${esc(x.plan)} · ${esc(x.ciclo)}</td><td class="num">${dolar(x.monto)}</td><td>${esc(x.metodo)}</td><td><span class="badge ${claseReporte(x.estado)}">${esc(x.estado)}</span></td><td>${esc(x.motivo || '—')}</td></tr>`
+      ).join('') : '<tr><td colspan="6" class="vacio">Todavía no has reportado pagos.</td></tr>';
+
       $('susWhatsApp').href = 'https://wa.me/' + SOPORTE_WA + '?text=' + encodeURIComponent('Hola, quiero renovar o consultar mi suscripción de ' + marcaActual() + (miCorreo ? ' (' + miCorreo + ')' : '') + '.');
+      susAlerta = !s.reportePendiente && s.dias !== null && s.dias <= DIAS_AVISO_VENCIMIENTO;
+      pintarInsignias();
+      actualizarAvisoSus(s);
     }
     async function cargarSuscripcion() { try { susRender(await api('miSuscripcion')); } catch (e) { alertaBonita('No se pudo cargar', mensajeError(e), 'error'); } }
+
+    // El cliente sube el comprobante directo a Supabase (permiso temporal del servidor) y luego reporta el pago
+    async function susReportar() {
+      const f = $('susArchivo').files[0];
+      const extMime = { pdf: 'application/pdf', jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp' };
+      const mime = f ? (f.type || extMime[(f.name.split('.').pop() || '').toLowerCase()] || '') : '';
+      const aviso = t => alertaBonita('Falta un dato', t, 'warning');
+      const monto = parseFloat($('susMonto').value);
+      if (!$('susPlan').value) return aviso('Elige el plan.');
+      if (!(monto > 0)) return aviso('Escribe el monto que pagaste.');
+      if (!$('susMetodo').value) return aviso('Elige el método de pago.');
+      if (!$('susFecha').value) return aviso('Indica la fecha del pago.');
+      if (!f) return aviso('Adjunta el comprobante de pago.');
+      if (!Object.values(extMime).includes(mime)) return aviso('El comprobante debe ser una imagen (JPG, PNG, WEBP) o un PDF.');
+      if (f.size > 5 * 1024 * 1024) return aviso('El comprobante pesa más de 5 MB. Usa una imagen más liviana.');
+      if (!sb) return alertaBonita('Sin conexión', 'No se pudo preparar la subida del comprobante.', 'error');
+      if (!await confirmar('¿Ya realizaste el pago?', 'Se enviará tu reporte al administrador para que lo revise.', 'Sí, pago realizado')) return;
+      const btn = $('btn-sus-reportar'), original = btn.innerHTML;
+      btn.disabled = true; btn.innerHTML = '⌛ Enviando...';
+      try {
+        const perm = await api('comprobanteSubida', { datos: { mime, size: f.size } });
+        const r = await sb.storage.from('comprobantes').uploadToSignedUrl(perm.path, perm.token, f, { contentType: mime });
+        if (r.error) throw new Error('No se pudo subir el comprobante: ' + r.error.message);
+        await api('reportarPago', { datos: { plan: $('susPlan').value, ciclo: $('susCiclo').value, monto, metodo: $('susMetodo').value,
+          fecha: $('susFecha').value, referencia: $('susRef').value, nota: $('susNota').value, comprobante: perm.path } });
+        $('susArchivo').value = ''; $('susRef').value = ''; $('susNota').value = '';
+        alertaBonita('¡Pago reportado!', 'El administrador revisará tu comprobante y te avisaremos.', 'success');
+        await cargarSuscripcion();
+      } catch (e) { alertaBonita('No se pudo reportar', mensajeError(e), 'error'); }
+      finally { btn.innerHTML = original; btn.disabled = !!(susDatos && susDatos.reportePendiente); }
+    }
+
+    // ---- Administrador: revisar pagos reportados ----
+    function admCargarReportes() {
+      return admSeguro(async () => {
+        const res = await admApi('admReportesPagos');
+        pagosPendientes = res.pendientes; pintarInsignias();
+        $('admTablaReportes').innerHTML = res.reportes.length ? res.reportes.map(x => {
+          const acc = x.estado === 'Pendiente'
+            ? `<button class="btn-green btn-auto" onclick="admConfirmarReporte(${x.id})">✅ Confirmar</button> <button class="btn-red btn-auto" onclick="admRechazarReporte(${x.id})">❌ Rechazar</button>`
+            : (x.estado === 'Rechazado' ? `<span class="nota-tabla">${esc(x.motivo)}</span>` : '—');
+          return `<tr><td>${esc(x.fecha)}</td>${celdaNombre(x.nombre, x.correo)}<td>${esc(x.plan)} · ${esc(x.ciclo)}</td><td class="num">${dolar(x.monto)}</td><td>${esc(x.metodo)}</td>
+            <td>${esc(x.fechaPago)}${x.referencia ? `<span class="nota-tabla">Ref. ${esc(x.referencia)}</span>` : ''}${x.nota ? `<span class="nota-tabla">${esc(x.nota)}</span>` : ''}</td>
+            <td><button class="btn-blue btn-auto" onclick="admVerComprobante(${x.id})">🧾 Ver</button></td>
+            <td><span class="badge ${claseReporte(x.estado)}">${esc(x.estado)}</span></td><td>${acc}</td></tr>`;
+        }).join('') : '<tr><td colspan="9" class="vacio">Todavía no hay pagos reportados.</td></tr>';
+      });
+    }
+    async function admVerComprobante(id) {
+      const w = window.open('', '_blank');   // se abre antes de esperar al servidor para que el navegador no la bloquee
+      try { const r = await admApi('admReporteComprobante', { id }); if (w) w.location = r.url; }
+      catch (e) { if (w) w.close(); alertaBonita('No se pudo abrir', mensajeError(e), 'error'); }
+    }
+    async function admConfirmarReporte(id) {
+      if (!await confirmar('¿Confirmar este pago?', 'Se marcará como cobrado el próximo cobro pendiente del cliente en Control de suscripciones.', 'Sí, confirmar')) return;
+      admSeguro(async () => {
+        const r = await admApi('admReporteConfirmar', { id });
+        await admCargarReportes();
+        alertaBonita(r.aviso ? 'Pago confirmado' : '¡Confirmado!', r.aviso || 'El cobro quedó registrado y la suscripción del cliente avanzó.', r.aviso ? 'warning' : 'success');
+      });
+    }
+    async function admRechazarReporte(id) {
+      const r = await Swal.fire({ title: 'Rechazar pago', input: 'textarea', inputLabel: 'Motivo (lo verá el cliente)', inputAttributes: { maxlength: 300 },
+        inputValidator: v => (!v || !v.trim()) && 'Escribe el motivo del rechazo.', showCancelButton: true, confirmButtonText: 'Rechazar', cancelButtonText: 'Cancelar', background: FONDO_SWAL, color: '#e2e8f0' });
+      if (!r.isConfirmed) return;
+      admSeguro(async () => { await admApi('admReporteRechazar', { id, motivo: r.value }); await admCargarReportes(); alertaBonita('Pago rechazado', 'El cliente verá el motivo en «Mi suscripción».', 'success'); });
+    }
+
+    // =====================================================================
+    //  TUTORIALES (textos base editables por el administrador; el video lo pone él)
+    // =====================================================================
+    const TUT_BASE = [
+      { clave: 'perfil', panel: 'usuario', titulo: 'Perfil', descripcion: 'Tus datos, métodos de pago y respaldo.', pasos: [
+        'En PERFIL → «Mis datos» escribe el nombre de tu negocio, tu especialidad, teléfonos, correo y dirección: salen en tus presupuestos.',
+        'Sube tu logo (y tu sello o QR si lo usas) y pulsa «Guardar».',
+        'En «Métodos de pago» registra cómo te pueden pagar tus clientes; puedes compartirlos con un toque.',
+        'Conecta tu Gmail con una contraseña de aplicación: es necesario para enviar presupuestos y recordatorios por correo.',
+        'En «Respaldo de datos» descarga tu información en Excel o JSON cada semana.'] },
+      { clave: 'clientes', panel: 'usuario', titulo: 'Clientes', descripcion: 'Tu cartera de clientes.', pasos: [
+        'En «Registrar clientes» escribe nombre o razón social, RIF/cédula, teléfono, correo y dirección, y pulsa «Guardar cliente».',
+        'En «Clientes registrados» busca a cualquier cliente y corrige sus datos cuando cambien.',
+        'Los clientes guardados aparecen al crear un presupuesto o una cita: no tienes que escribirlos otra vez.'] },
+      { clave: 'agenda', panel: 'usuario', titulo: 'Agenda', descripcion: 'Citas con tus clientes.', pasos: [
+        'En «Agendar cliente» elige el cliente, la fecha y la hora, y guarda la cita.',
+        'Si ya tienes otra cita a esa hora, la app te avisa antes de guardarla.',
+        'En «Clientes agendados» revisa tus citas, reprograma una, cambia su estado o elimínala.'] },
+      { clave: 'presupuestos', panel: 'usuario', titulo: 'Presupuestos', descripcion: 'Crea, envía y reimprime presupuestos.', pasos: [
+        'En «Nuevo presupuesto» elige o escribe el cliente y agrega los ítems con su cantidad y precio.',
+        'Revisa los totales, genera el PDF y guárdalo en el historial.',
+        'Envíalo por correo al cliente: el PDF va adjunto (necesitas tener tu Gmail conectado en PERFIL).',
+        'En «Reimprimir presupuesto» encuentra cualquier presupuesto anterior para verlo, editarlo o volver a enviarlo.',
+        'En «Diseño del presupuesto» cambia colores, textos y logo, y mira una vista previa antes de guardar.'] },
+      { clave: 'finanzas', panel: 'usuario', titulo: 'Finanzas', descripcion: 'Ingresos, gastos, cobros y pagos.', pasos: [
+        'El «Resumen» te muestra cómo va tu negocio: ingresos, gastos y saldo.',
+        'Registra lo que entra en «Ingresos» y lo que sale en «Gastos».',
+        'En «Por cobrar» anota lo que te deben; al recibir el pago, pulsa cobrar y elige el método.',
+        'En «Por pagar» anota lo que debes a tus proveedores y márcalo al pagarlo.',
+        'En «Scripts de cobro» edita los mensajes de recordatorio que envías a tus clientes por correo o WhatsApp.'] },
+      { clave: 'proveedores', panel: 'usuario', titulo: 'Proveedores', descripcion: 'A quién le compras y a quién le debes.', pasos: [
+        'En «Registrar proveedores» guarda su nombre, teléfono y datos de contacto.',
+        'En «Proveedores registrados» consulta, corrige o elimina un proveedor.',
+        'Lo que les debes se controla en FINANZAS → «Por pagar».'] },
+      { clave: 'herramientas', panel: 'usuario', titulo: 'Herramientas', descripcion: 'Inventario y préstamos.', pasos: [
+        'En «Inventario de herramientas» registra cada herramienta que tienes.',
+        'En «Herramientas en préstamo» anota a quién se la prestaste y cuándo.',
+        'Cuando te la devuelvan, márcala como devuelta para que vuelva a estar disponible.'] },
+      { clave: 'suscripcion', panel: 'usuario', titulo: 'Mi suscripción', descripcion: 'Estado de tu plan y cómo reportar tu pago.', pasos: [
+        'Mira tu plan, tu próximo pago y el estado (al día, por vencer o vencido).',
+        'Paga por el método acordado y luego completa «Reportar pago»: plan, ciclo, monto, método, fecha y referencia.',
+        'Adjunta el comprobante (imagen o PDF, máx. 5 MB) y pulsa «Pago realizado».',
+        'El administrador lo revisa: verás «En revisión», «Confirmado» o «Rechazado» (con el motivo) en «Mis reportes de pago».'] },
+      { clave: 'soporte', panel: 'usuario', titulo: 'Soporte', descripcion: 'Escríbenos si necesitas ayuda.', pasos: [
+        'Usa «Soporte Email» o «Soporte WhatsApp» para escribirnos.',
+        'Cuéntanos qué estabas haciendo y qué pasó; si puedes, adjunta una captura de pantalla.'] },
+      { clave: 'adm-finanzas', panel: 'admin', titulo: 'Finanzas y Pagos Admin', descripcion: 'Próximo pago de cada cliente.', pasos: [
+        'Revisa la tabla de clientes con su plan, próximo pago y estado.',
+        'Más abajo está el historial de todos los pagos recibidos.'] },
+      { clave: 'adm-reportes', panel: 'admin', titulo: 'Pagos Reportados Admin', descripcion: 'Confirma o rechaza los pagos que reportan tus clientes.', pasos: [
+        'Un número verde en el menú te avisa cuántos pagos esperan revisión; también te llega un correo.',
+        'Pulsa «Ver» para abrir el comprobante y compáralo con lo que recibiste.',
+        'Pulsa «Confirmar»: se marca como cobrado el próximo cobro pendiente del cliente en Control de suscripciones.',
+        'O pulsa «Rechazar» y escribe el motivo: el cliente lo verá en «Mi suscripción».'] },
+      { clave: 'adm-usuarios', panel: 'admin', titulo: 'Gestión de usuarios', descripcion: 'Autoriza, bloquea y administra cuentas.', pasos: [
+        'Los usuarios nuevos quedan «Pendiente»: cámbialos a «Autorizado» para que puedan usar la app.',
+        '«Bloqueado» les corta el acceso. También puedes cambiar el rol o eliminar una cuenta.'] },
+      { clave: 'adm-control', panel: 'admin', titulo: 'Control de suscripciones', descripcion: 'Cobros y renovaciones de cada cliente.', pasos: [
+        'Escribe en la primera fila para agregar un registro nuevo (cliente, plan, tipo, monto y fechas).',
+        'Marca «Cobrado» cuando recibas el pago; usa «Renovar» para generar el siguiente periodo.',
+        'Con «Ejecutar cobro» se envían los recordatorios a quienes tienen pagos vencidos.'] },
+      { clave: 'adm-reporte', panel: 'admin', titulo: 'Reporte financiero', descripcion: 'Resumen de pagos de la plataforma.', pasos: [
+        'Consulta los pagos recibidos y filtra por periodo para ver tus ingresos de la plataforma.'] },
+      { clave: 'adm-scripts', panel: 'admin', titulo: 'Scripts de cobro', descripcion: 'Mensajes de recordatorio de suscripción.', pasos: [
+        'Edita los textos de aviso (vence hoy, 7 días y 15 días de retraso). Usa [Nombre], [Proyecto] y [Monto] para personalizar.',
+        'Guarda los cambios: se usarán la próxima vez que ejecutes el cobro.'] },
+      { clave: 'adm-ajustes', panel: 'admin', titulo: 'Ajustes de la app', descripcion: 'Soporte y acceso con Google.', pasos: [
+        'Cambia el correo y el WhatsApp de soporte (el correo de soporte también recibe el aviso de pagos reportados).',
+        'Pega aquí el ID de cliente de Google si usas el acceso con Google.'] }
+    ];
+    let tutDatos = [];
+    async function cargarTutoriales() {
+      $('tutBtnNuevo').hidden = !soyAdmin;
+      try { tutDatos = await api('tutoriales'); } catch (e) { tutDatos = []; }
+      tutPintar();
+    }
+    // Base + cambios guardados por el administrador + tutoriales nuevos
+    function tutLista() {
+      const guardado = Object.fromEntries(tutDatos.map(t => [t.clave, t]));
+      const lista = TUT_BASE.map(b => {
+        const g = guardado[b.clave];
+        return g ? { clave: b.clave, panel: b.panel, titulo: g.titulo || b.titulo, descripcion: g.descripcion || b.descripcion, pasos: g.pasos ? g.pasos.split('\n').filter(Boolean) : b.pasos, video: g.video, base: true, editado: true }
+                 : { clave: b.clave, panel: b.panel, titulo: b.titulo, descripcion: b.descripcion, pasos: b.pasos, video: '', base: true, editado: false };
+      });
+      tutDatos.filter(t => !TUT_BASE.some(b => b.clave === t.clave)).forEach(t => lista.push({ clave: t.clave, panel: t.panel, titulo: t.titulo, descripcion: t.descripcion, pasos: (t.pasos || '').split('\n').filter(Boolean), video: t.video, base: false, editado: true }));
+      return lista;
+    }
+    function tutVideoHtml(url) {
+      if (!urlHttp(url)) return '🎬 Video próximamente';
+      let m;
+      if ((m = url.match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{11})/))) return `<iframe src="https://www.youtube-nocookie.com/embed/${m[1]}" allowfullscreen loading="lazy" title="Tutorial"></iframe>`;
+      if ((m = url.match(/vimeo\.com\/(?:video\/)?(\d+)/))) return `<iframe src="https://player.vimeo.com/video/${m[1]}" allowfullscreen loading="lazy" title="Tutorial"></iframe>`;
+      if ((m = url.match(/drive\.google\.com\/file\/d\/([\w-]+)/))) return `<iframe src="https://drive.google.com/file/d/${m[1]}/preview" allowfullscreen loading="lazy" title="Tutorial"></iframe>`;
+      if (/\.(mp4|webm|mov)(\?|$)/i.test(url)) return `<video controls preload="metadata" playsinline src="${esc(url)}"></video>`;
+      return `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer" style="color:var(--acento)">▶ Ver video</a>`;
+    }
+    function tutPintar() {
+      const q = ($('tutBuscar').value || '').trim().toLowerCase();
+      const lista = tutLista().filter(t => (soyAdmin || t.panel !== 'admin') && (!q || (t.titulo + ' ' + t.descripcion + ' ' + t.pasos.join(' ')).toLowerCase().includes(q)));
+      const bloque = (panel, titulo) => {
+        const items = lista.filter(t => t.panel === panel);
+        if (!items.length) return '';
+        return `<div class="tut-panel">${titulo}</div><div class="tut-grid">${items.map(t => `
+          <div class="tut-card">
+            <div class="tut-video">${tutVideoHtml(t.video)}</div>
+            <div class="tut-info"><b>${esc(t.titulo)}</b><span>${esc(t.descripcion)}</span>
+              ${t.pasos.length ? `<details><summary>📋 Ver pasos</summary><ol>${t.pasos.map(x => `<li>${esc(x)}</li>`).join('')}</ol></details>` : ''}</div>
+            ${soyAdmin ? `<div class="tut-acc"><button class="btn-blue btn-auto" onclick="tutEditar('${t.clave}')">✏️ Editar / Cargar video</button><button class="btn-red btn-auto" onclick="tutEliminar('${t.clave}')" title="${t.base ? 'Restablecer' : 'Eliminar'}">🗑</button></div>` : ''}
+          </div>`).join('')}</div>`;
+      };
+      $('tutLista').innerHTML = (bloque('usuario', 'PANEL DE USUARIO') + bloque('admin', 'PANEL DE ADMINISTRADOR')) || '<p class="ayuda" style="text-align:center">No se encontró ningún tutorial.</p>';
+    }
+    async function tutEditar(clave) {
+      if (!soyAdmin) return;
+      const t = tutLista().find(x => x.clave === clave) || { clave: '', panel: 'usuario', titulo: '', descripcion: '', pasos: [], video: '', base: false };
+      const campo = (id, rotulo, valor, tipo) => `<label style="display:block;text-align:left;margin:10px 0 4px;font-size:12px">${rotulo}</label>` +
+        (tipo === 'area' ? `<textarea id="${id}" class="swal2-textarea" style="margin:0;width:100%" rows="5">${esc(valor)}</textarea>` : `<input id="${id}" class="swal2-input" style="margin:0;width:100%" value="${esc(valor)}">`);
+      const r = await Swal.fire({
+        title: t.clave ? 'Editar tutorial' : 'Agregar tutorial', background: FONDO_SWAL, color: '#e2e8f0', showCancelButton: true,
+        confirmButtonText: 'Guardar', cancelButtonText: 'Cancelar', width: 560,
+        html: campo('tuTitulo', 'Título', t.titulo) + campo('tuDesc', 'Descripción corta', t.descripcion) + campo('tuPasos', 'Pasos (uno por línea)', t.pasos.join('\n'), 'area') +
+          campo('tuVideo', 'Enlace del video (YouTube, Vimeo, Drive o .mp4)', t.video) +
+          `<label style="display:block;text-align:left;margin:10px 0 4px;font-size:12px">…o sube un video (MP4/WEBM/MOV, máx. 50 MB)</label><input type="file" id="tuArchivo" accept="video/mp4,video/webm,video/quicktime" style="width:100%">` +
+          (t.clave ? '' : `<label style="display:block;text-align:left;margin:10px 0 4px;font-size:12px">Panel</label><select id="tuPanel" class="swal2-select" style="margin:0;width:100%"><option value="usuario">Panel de usuario</option><option value="admin">Panel de administrador</option></select>`),
+        preConfirm: async () => {
+          const titulo = document.getElementById('tuTitulo').value.trim();
+          if (!titulo) { Swal.showValidationMessage('Escribe el título.'); return false; }
+          let video = document.getElementById('tuVideo').value.trim();
+          const f = document.getElementById('tuArchivo').files[0];
+          try {
+            if (f) {
+              if (!sb) throw new Error('No se pudo preparar la subida.');
+              const perm = await admApi('admTutorialVideo', { mime: f.type, size: f.size });
+              const sube = await sb.storage.from('tutoriales').uploadToSignedUrl(perm.path, perm.token, f, { contentType: f.type });
+              if (sube.error) throw new Error('No se pudo subir el video: ' + sube.error.message);
+              video = perm.url;
+            }
+            await admApi('admTutorialGuardar', { clave: t.clave, panel: t.clave ? t.panel : document.getElementById('tuPanel').value, titulo,
+              descripcion: document.getElementById('tuDesc').value, pasos: document.getElementById('tuPasos').value, video });
+          } catch (e) { Swal.showValidationMessage(mensajeError(e)); return false; }
+          return true;
+        }
+      });
+      if (r.isConfirmed) { await cargarTutoriales(); alertaBonita('Guardado', 'El tutorial se actualizó.', 'success'); }
+    }
+    async function tutEliminar(clave) {
+      const t = tutLista().find(x => x.clave === clave); if (!t) return;
+      if (t.base && !t.editado) return alertaBonita('Nada que restablecer', 'Este tutorial todavía tiene sus textos originales y no tiene video.', 'info');
+      if (!await confirmar(t.base ? '¿Restablecer este tutorial?' : '¿Eliminar este tutorial?', t.base ? 'Se quitará el video y volverán los textos originales.' : 'Se eliminará para todos los usuarios.', t.base ? 'Sí, restablecer' : 'Sí, eliminar')) return;
+      admSeguro(async () => { await admApi('admTutorialEliminar', { clave }); await cargarTutoriales(); });
+    }
 
     // =====================================================================
     //  RESPALDO DE DATOS (Excel para revisar · JSON completo para guardar tal cual)
@@ -7095,7 +7560,7 @@
     async function admApi(accion, datos) { const r = await api(accion, { datos: datos || {} }); if (r && r.error) throw new Error(r.error); return r; }
     async function admSeguro(tarea) { try { return await tarea(); } catch (e) { alertaBonita('No se pudo completar', mensajeError(e), 'error'); } }
     function cargarAdmin(id) {
-      const mapa = { 'sec-adm-finanzas': admCargarFinanzas, 'sec-adm-usuarios': admCargarUsuarios, 'sec-adm-control': admCargarControl, 'sec-adm-reporte': admCargarReporte, 'sec-adm-scripts': admCargarScripts, 'sec-adm-ajustes': admCargarAjustes };
+      const mapa = { 'sec-adm-reportes': admCargarReportes, 'sec-adm-finanzas': admCargarFinanzas, 'sec-adm-usuarios': admCargarUsuarios, 'sec-adm-control': admCargarControl, 'sec-adm-reporte': admCargarReporte, 'sec-adm-scripts': admCargarScripts, 'sec-adm-ajustes': admCargarAjustes };
       if (mapa[id]) mapa[id]();
     }
 
