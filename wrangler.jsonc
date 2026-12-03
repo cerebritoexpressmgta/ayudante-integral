@@ -25,7 +25,9 @@
     "APP_TZ": "America/Caracas",
     // User UID del súper administrador (Supabase → Authentication → Users). Vacío = nadie es «súper».
     "ADMIN_UID": "",
-    "EXIGIR_CORREO_VERIFICADO": "false"
+    "EXIGIR_CORREO_VERIFICADO": "false",
+    // Subir este número obliga a todos a aceptar de nuevo los Términos (cambió el operador a Cerebrito Express)
+    "TERMINOS_VERSION": "2"
   },
   // El Worker mail-relay debe existir antes de desplegar esta app
   "services": [
