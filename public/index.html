@@ -21,6 +21,32 @@
         navigator.serviceWorker.register('/sw.js').catch(function (e) { console.warn('SW no registrado', e); });
       });
     }
+
+    // Botón "Instalar app": guarda el evento de instalación (Chrome/Edge/Android) para usarlo al pulsar.
+    var eventoInstalar = null;
+    function appYaInstalada() {
+      return window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+    }
+    function actualizarBotonInstalar() {
+      var b = document.getElementById('btnInstalarApp');
+      if (b) b.hidden = appYaInstalada();
+    }
+    window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); eventoInstalar = e; });
+    window.addEventListener('appinstalled', function () { eventoInstalar = null; actualizarBotonInstalar(); });
+    window.addEventListener('DOMContentLoaded', actualizarBotonInstalar);
+    async function instalarApp() {
+      if (eventoInstalar) {
+        eventoInstalar.prompt();
+        await eventoInstalar.userChoice;
+        eventoInstalar = null;
+        return;
+      }
+      var ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+      var html = ios
+        ? '<ol style="text-align:left;line-height:1.7"><li>Abre esta página en <b>Safari</b>.</li><li>Toca <b>Compartir</b> (cuadro con flecha hacia arriba).</li><li>Elige <b>«Añadir a pantalla de inicio»</b>.</li><li>Toca <b>Añadir</b>.</li></ol>'
+        : '<p style="line-height:1.6">Abre el menú de tu navegador (⋮) y elige <b>«Instalar app»</b> o <b>«Añadir a pantalla de inicio»</b>.</p>';
+      Swal.fire({ title: 'Instalar la app', html: html, background: '#1a2332', color: '#e2e8f0', confirmButtonColor: '#0284c7', confirmButtonText: 'Entendido' });
+    }
   </script>
   <!-- ===== FIN PWA ===== -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -2426,6 +2452,31 @@
       background: rgba(255, 255, 255, .08);
     }
 
+    .btn-instalar-app {
+      display: block;
+      width: 100%;
+      margin-top: 16px;
+      padding: 12px 8px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #fff;
+      background: rgba(255, 255, 255, .06);
+      border: 1px solid rgba(255, 255, 255, .35);
+      border-radius: 12px;
+      box-shadow: none;
+      cursor: pointer;
+      backdrop-filter: blur(4px);
+      transition: background .2s;
+    }
+
+    .btn-instalar-app:hover {
+      background: rgba(255, 255, 255, .16);
+    }
+
+    .btn-instalar-app[hidden] {
+      display: none;
+    }
+
     .btn-soporte-app {
       background: #c026d3;
     }
@@ -3532,6 +3583,8 @@
         <button type="button" class="olvide-clave" onclick="abrirSoporteEmail()">✉️ Soporte por correo</button>
         <button type="button" class="olvide-clave" onclick="cerrarSesion()">Cerrar sesión</button>
       </div>
+
+      <button type="button" id="btnInstalarApp" class="btn-instalar-app" onclick="instalarApp()">📲 Instalar app</button>
 
       <div class="acceso-soporte" aria-label="Soporte">
         <button type="button" class="btn-soporte-wa" onclick="abrirSoporteWhatsApp()">💬 WhatsApp</button>
